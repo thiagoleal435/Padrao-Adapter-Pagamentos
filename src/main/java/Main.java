@@ -1,71 +1,18 @@
 /**
- * Ponto de entrada que executa a demonstração com um provedor PPay fictício.
+ * Inicializa dados fictícios MPay, adapta-os para PPay e executa a demonstração.
  */
 public class Main {
 
     public static void main(String[] args) {
-        DemonstracaoPagamento.testPPay(new PPayExemplo());
-    }
+        MPay pagamentoLegado = new MpayImpl();
+        pagamentoLegado.setCreditCardNo("0000000000000000");
+        pagamentoLegado.setCustomerName("Cliente de exemplo");
+        pagamentoLegado.setCardExpMonth("12");
+        pagamentoLegado.setCardExpYear("2030");
+        pagamentoLegado.setCardCVVNo((short) 123);
+        pagamentoLegado.setAmount(49.90);
 
-    /**
-     * Fornece valores demonstrativos sem usar dados reais de pagamento.
-     */
-    private static class PPayExemplo implements PPay {
-
-        private String numeroCartao = "0000000000000000";
-        private String titular = "Cliente de exemplo";
-        private String validade = "12/2030";
-        private Integer cvv = 123;
-        private Double valor = 49.90;
-
-        @Override
-        public String getCustCardNo() {
-            return numeroCartao;
-        }
-
-        @Override
-        public String getCardOwnerName() {
-            return titular;
-        }
-
-        @Override
-        public String getCardExpMonthDate() {
-            return validade;
-        }
-
-        @Override
-        public Integer getCVVNo() {
-            return cvv;
-        }
-
-        @Override
-        public Double getTotalAmount() {
-            return valor;
-        }
-
-        @Override
-        public void setCustCardNo(String custCardNo) {
-            numeroCartao = custCardNo;
-        }
-
-        @Override
-        public void setCardOwnerName(String cardOwnerName) {
-            titular = cardOwnerName;
-        }
-
-        @Override
-        public void setCardExpMonthDate(String cardExpMonthDate) {
-            validade = cardExpMonthDate;
-        }
-
-        @Override
-        public void setCVVNo(Integer cVVNo) {
-            cvv = cVVNo;
-        }
-
-        @Override
-        public void setTotalAmount(Double totalAmount) {
-            valor = totalAmount;
-        }
+        PPay pagamentoAdaptado = new Adapter(pagamentoLegado);
+        DemonstracaoPagamento.testPPay(pagamentoAdaptado);
     }
 }
