@@ -4,23 +4,25 @@ Exemplo em Java do padrão Adapter para integrar um provedor que implementa `PPa
 
 ## Estrutura
 
-- `MPay`: contrato esperado pelo cliente de pagamento.
-- `PPay`: contrato disponibilizado pelo provedor.
-- `Adapter`: implementa `MPay`, recebe um `PPay` e traduz as chamadas entre os contratos.
-- `MpayImpl`: implementação simples de referência para `MPay`.
-- `DemonstracaoPagamento`: contém `public static void testPPay(PPay pp)`, que adapta o provedor e exibe dados não sensíveis.
+- `src/main/java/MPay.java`: contrato esperado pelo cliente de pagamento.
+- `src/main/java/PPay.java`: contrato disponibilizado pelo provedor.
+- `src/main/java/Adapter.java`: implementa `MPay`, recebe um `PPay` e traduz as chamadas entre os contratos.
+- `src/main/java/MpayImpl.java`: implementação simples de referência para `MPay`.
+- `src/main/java/DemonstracaoPagamento.java`: contém `public static void testPPay(PPay pp)`, que adapta o provedor e exibe dados não sensíveis.
+- `src/main/java/Main.java`: executa a demonstração usando um provedor fictício.
 
 O Adapter associa os números do cartão, o nome, o CVV e o valor entre os métodos correspondentes. A validade de `PPay` deve estar no formato `MM/AAAA`; o Adapter a separa para os métodos de `MPay` e, ao alterar mês ou ano, preserva a outra parte. O CVV é convertido entre `Integer` e `Short`; um valor que não caiba em `Short` gera `IllegalArgumentException`. Uma validade ausente ou fora do formato esperado gera `IllegalStateException` quando acessada ou atualizada pelo Adapter.
 
 ## Como executar
 
-Com o JDK instalado e `javac` disponível no `PATH`, compile os arquivos na raiz do repositório:
+Execute os comandos na raiz do repositório, com o JDK instalado e `javac`/`java` disponíveis no `PATH`:
 
-```sh
-javac *.java
+```text
+javac -d out src/main/java/MPay.java src/main/java/PPay.java src/main/java/MpayImpl.java src/main/java/Adapter.java src/main/java/DemonstracaoPagamento.java src/main/java/Main.java
+java -cp out Main
 ```
 
-Chame `DemonstracaoPagamento.testPPay(pp)` passando uma implementação `PPay` do provedor. A demonstração exibe titular, validade e valor; não imprime o número do cartão nem o CVV.
+O arquivo `.class` é gerado no diretório `out`. A execução chama `DemonstracaoPagamento.testPPay(pp)` com uma implementação `PPay` fictícia. A demonstração exibe titular, validade e valor; não imprime o número do cartão nem o CVV.
 
 ## Roteiro reutilizável para exercícios semelhantes
 
