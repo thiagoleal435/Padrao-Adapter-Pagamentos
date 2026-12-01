@@ -1,5 +1,5 @@
 /**
- * Implementação simples de MPay, usada como referência para o contrato-alvo.
+ * Implementação simples de referência para o contrato legado MPay.
  */
 public class MpayImpl implements MPay {
 

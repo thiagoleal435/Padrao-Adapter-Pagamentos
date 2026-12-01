@@ -1,108 +1,91 @@
 import java.util.Objects;
 
 /**
- * Adapta um provedor PPay ao contrato MPay sem alterar a implementação externa.
- *
- * A validade no formato PPay deve ser MM/AAAA. Como MPay separa os campos,
- * cada alteração de mês ou ano preserva a outra parte da validade existente.
+ * Adapta a interface legada MPay à interface PPay exigida pelo novo provedor.
  */
-public class Adapter implements MPay {
+public class Adapter implements PPay {
 
-    private final PPay ppay;
+    private final MPay mpay;
 
-    public Adapter(PPay ppay) {
-        this.ppay = Objects.requireNonNull(ppay, "O provedor PPay não pode ser nulo.");
+    public Adapter(MPay mpay) {
+        this.mpay = Objects.requireNonNull(mpay, "O pagamento MPay não pode ser nulo.");
     }
 
     @Override
-    public String getCreditCardNo() {
-        return ppay.getCustCardNo();
+    public String getCustCardNo() {
+        return mpay.getCreditCardNo();
     }
 
     @Override
-    public String getCustomerName() {
-        return ppay.getCardOwnerName();
+    public String getCardOwnerName() {
+        return mpay.getCustomerName();
     }
 
     @Override
-    public String getCardExpMonth() {
-        return getExpiryParts()[0];
+    public String getCardExpMonthDate() {
+        String[] parts = getExpiryParts();
+        return parts[0] + "/" + parts[1];
     }
 
     @Override
-    public String getCardExpYear() {
-        return getExpiryParts()[1];
+    public Integer getCVVNo() {
+        Short cvv = mpay.getCardCVVNo();
+        return cvv == null ? null : cvv.intValue();
     }
 
     @Override
-    public Short getCardCVVNo() {
-        Integer cvv = ppay.getCVVNo();
+    public Double getTotalAmount() {
+        return mpay.getAmount();
+    }
+
+    @Override
+    public void setCustCardNo(String custCardNo) {
+        mpay.setCreditCardNo(custCardNo);
+    }
+
+    @Override
+    public void setCardOwnerName(String cardOwnerName) {
+        mpay.setCustomerName(cardOwnerName);
+    }
+
+    @Override
+    public void setCardExpMonthDate(String cardExpMonthDate) {
+        if (cardExpMonthDate == null
+                || !cardExpMonthDate.matches("(0[1-9]|1[0-2])/\\d{4}")) {
+            throw new IllegalArgumentException(
+                    "A validade deve estar no formato MM/AAAA.");
+        }
+
+        String[] parts = cardExpMonthDate.split("/");
+        mpay.setCardExpMonth(parts[0]);
+        mpay.setCardExpYear(parts[1]);
+    }
+
+    @Override
+    public void setCVVNo(Integer cvv) {
         if (cvv == null) {
-            return null;
+            mpay.setCardCVVNo(null);
+            return;
         }
         if (cvv < Short.MIN_VALUE || cvv > Short.MAX_VALUE) {
             throw new IllegalArgumentException("O CVV não cabe no tipo Short do contrato MPay.");
         }
-        return cvv.shortValue();
+        mpay.setCardCVVNo(cvv.shortValue());
     }
 
     @Override
-    public Double getAmount() {
-        return ppay.getTotalAmount();
-    }
-
-    @Override
-    public void setCreditCardNo(String creditCardNo) {
-        ppay.setCustCardNo(creditCardNo);
-    }
-
-    @Override
-    public void setCustomerName(String customerName) {
-        ppay.setCardOwnerName(customerName);
-    }
-
-    @Override
-    public void setCardExpMonth(String cardExpMonth) {
-        validateMonth(cardExpMonth);
-        String[] parts = getExpiryParts();
-        ppay.setCardExpMonthDate(cardExpMonth + "/" + parts[1]);
-    }
-
-    @Override
-    public void setCardExpYear(String cardExpYear) {
-        validateYear(cardExpYear);
-        String[] parts = getExpiryParts();
-        ppay.setCardExpMonthDate(parts[0] + "/" + cardExpYear);
-    }
-
-    @Override
-    public void setCardCVVNo(Short cardCVVNo) {
-        ppay.setCVVNo(cardCVVNo == null ? null : cardCVVNo.intValue());
-    }
-
-    @Override
-    public void setAmount(Double amount) {
-        ppay.setTotalAmount(amount);
+    public void setTotalAmount(Double totalAmount) {
+        mpay.setAmount(totalAmount);
     }
 
     private String[] getExpiryParts() {
-        String expiry = ppay.getCardExpMonthDate();
-        if (expiry == null || !expiry.matches("(0[1-9]|1[0-2])/\\d{4}")) {
+        String month = mpay.getCardExpMonth();
+        String year = mpay.getCardExpYear();
+        if (month == null || !month.matches("(0[1-9]|1[0-2])")
+                || year == null || !year.matches("\\d{4}")) {
             throw new IllegalStateException(
-                    "A validade PPay deve estar preenchida no formato MM/AAAA.");
+                    "A validade MPay deve conter mês válido e ano com quatro dígitos.");
         }
-        return expiry.split("/");
-    }
-
-    private void validateMonth(String month) {
-        if (month == null || !month.matches("(0[1-9]|1[0-2])")) {
-            throw new IllegalArgumentException("O mês de validade deve estar entre 01 e 12.");
-        }
-    }
-
-    private void validateYear(String year) {
-        if (year == null || !year.matches("\\d{4}")) {
-            throw new IllegalArgumentException("O ano de validade deve conter quatro dígitos.");
-        }
+        return new String[]{month, year};
     }
 }
